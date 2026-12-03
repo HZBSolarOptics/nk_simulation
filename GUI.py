@@ -1,9 +1,11 @@
 import sys
 import os
-import pyqtgraph as pg
 import csv
 import tkinter as tk
+from pathlib import Path
 from tkinter import filedialog
+
+import pyqtgraph as pg
 
 
 import numpy as np
@@ -26,12 +28,10 @@ from dielectric_models import TL_multi, TL_drude, cauchy, sellmeier
 
 
 
-current_path = os.path.dirname(os.path.realpath(__file__))
-GUI_path  = os.path.join(current_path, 'pyqt5')
-os.chdir(GUI_path)
-Ui_MainWindow_settings, QTBaseClass = uic.loadUiType('settings.ui')
-Ui_MainWindow_results, _ = uic.loadUiType('results.ui')
-os.chdir(current_path)
+BASE_DIR = Path(__file__).resolve().parent
+GUI_path = BASE_DIR / 'pyqt5'
+Ui_MainWindow_settings, QTBaseClass = uic.loadUiType(str(GUI_path / 'settings.ui'))
+Ui_MainWindow_results, _ = uic.loadUiType(str(GUI_path / 'results.ui'))
 
 class Settings(QtWidgets.QMainWindow, Ui_MainWindow_settings):
     def __init__(self):
@@ -607,12 +607,13 @@ class Settings(QtWidgets.QMainWindow, Ui_MainWindow_settings):
                 params.extend(Cauchy_0)
                 labels.extend(labels_1)
                 
-                terms = [self.cauchy_T2.isChecked(),self.cauchy_T3.isChecked()]
+                terms = [(self.cauchy_T2.isChecked(), Cauchy_1),
+                         (self.cauchy_T3.isChecked(), Cauchy_2)]
                 n = 1
-                for i,check in enumerate(terms):
+                for i, (check, value) in enumerate(terms):
                     if check:
                         n += 1
-                        params.append(f"Cauchy_{i+1}")
+                        params.append(value)
                         labels.append(labels_23[i])
     
                 
@@ -630,17 +631,19 @@ class Settings(QtWidgets.QMainWindow, Ui_MainWindow_settings):
                 SM_3 = [float(self.SM_B3.text()), 
                               float(self.SM_C3.text())]
                 
+                SM_terms = [SM_2, SM_3]
+
                 params.extend(SM_1)
-            
+                labels.extend(['B_1', 'C_1'])
+
                 terms = [self.SM_T2.isChecked(), self.SM_T3.isChecked()]
-                
+
                 n = 1
-                for i,check in enumerate(terms):
+                for i, check in enumerate(terms, start=2):
                     if check:
                         n += 1
-                        params.extend(eval(f"SM_{i}"))
-                        label_SM = [f'B_{i}', f'C_{i}']
-                        labels.extend(label_SM)
+                        params.extend(SM_terms[i - 2])
+                        labels.extend([f'B_{i}', f'C_{i}'])
                 
             params.append(d_f)
             labels.append(label_d)
@@ -765,7 +768,7 @@ class Settings(QtWidgets.QMainWindow, Ui_MainWindow_settings):
         label = QtWidgets.QLabel()
         
         # Bildpfad angeben
-        pixmap = QtGui.QPixmap('pictures\Model.png')  # Ersetzen Sie 'path_to_your_image.png' durch den Pfad zu Ihrem Bild
+        pixmap = QtGui.QPixmap(str(BASE_DIR / 'pictures' / 'Model.png'))
         label.setPixmap(pixmap)
         
         layout.addWidget(label)
@@ -854,7 +857,7 @@ class Settings(QtWidgets.QMainWindow, Ui_MainWindow_settings):
         Help.exec()
     def Helpbook(self):
         print('open Helpbook')
-        pdf_path = r'pdf for python\Helpbook.pdf' # Change this to the path of your PDF file
+        pdf_path = str(BASE_DIR / 'pdf for python' / 'Helpbook.pdf')
         if sys.platform == "win32":
             os.startfile(pdf_path)
         elif sys.platform == "darwin":
