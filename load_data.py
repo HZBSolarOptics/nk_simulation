@@ -6,18 +6,12 @@ Created on Tue Feb 27 14:47:54 2024
 """
 import numpy as np
 import tkinter as tk
+from pathlib import Path
 from tkinter import filedialog
 from scipy.interpolate import interp1d
 
-def lambda_range():
-    
-    minimal = float(input("Please define the minimum wavlength (nm): "))
-    maximal = float(input("Please define the maximum wavlength (nm): "))
-    if maximal < minimal:
-        print('The maximal value must be higher than the minimal value!')
-    if maximal - minimal < 100:
-        print('The wavelength range must be atleast 100 nm!')
-    return minimal, maximal
+BASE_DIR = Path(__file__).resolve().parent
+SUBSTRATE_DIR = BASE_DIR / 'CSV for python' / 'Substrate'
 
 def load_RT(minimal, maximal):
     
@@ -130,33 +124,6 @@ def load_SE(minimal, maximal):
         root.destroy()
         return None, None, None, None, None, None,None, None
 
-def load_nk(sample):
-    
-    """
-    Input of ellipsometry nk fit as .csv file.
-    The File needs to contain three columns, separatet with a ";"
-    the columns do NOT contain headlines.
-    Decimal separator: "."
-    
-    Every row should look like this    
-    
-    [wavelength (nm)];[n];[k]
-    
-    """   
-    file_path_nke = r'CSV for python\Referenz\{}.csv'.format(sample)
-
-
-    # Load measured values from the CSV file
-    nk_data = np.genfromtxt(file_path_nke, delimiter=';')
-
-    # Extrahiere die relevanten Daten für nks_data
-    lam_vac_ellips = nk_data[:, 0]
-    n_ellips_data = nk_data[:, 1]
-    k_ellips_data = nk_data[:, 2]
-    
-    return lam_vac_ellips, n_ellips_data, k_ellips_data
-
-
 def load_nksubsdata ():
     
     """
@@ -221,10 +188,10 @@ def load_subs(sample):
     """   
    
     
-    file_path = r'CSV for python\Substrate\{}.csv'.format(sample)
+    file_path = SUBSTRATE_DIR / '{}.csv'.format(sample)
 
     # Load measured values from the CSV file
-    nks_data = np.genfromtxt(file_path, delimiter=';')
+    nks_data = np.genfromtxt(str(file_path), delimiter=';')
     lam_vacsubs_values = nks_data[:, 0] 
     ns_data = nks_data[:, 1]
     ks_data = nks_data[:, 2] 

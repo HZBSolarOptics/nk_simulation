@@ -68,8 +68,6 @@ def TL_multi(lam_vac, params):
         eps_total_2 = eps_total.imag
             
         n, k = nk(lam_vac, eps_total_1, eps_total_2)
-    if any(params) < 0:
-        n = 10e10
     return eps_total_1, eps_total_2, n, k
 
 def epsilon_2(lam_vac, params):
@@ -173,29 +171,29 @@ def cauchy(lam_vac, params):
         epsilon_2 = 0
     return epsilon_1, epsilon_2, n, k
 
-def sellmeier(E, *params):
-    if any(param < 0 for param in params):
-        epsilon_1 = 10e10
-        epsilon_2 = 10e10
-        n = 10e10
-        k=0
-    else:
-        n = int(params[0])
-        eps_inf = params[1]
-        e_SM = 0
-        for i in range(n):
-            
-            start = 2*i + 2
-            end = start + 1
-            
-            SM = params[start] * E**2 / (E**2 - params[end]**2)
-            
-            e_SM += SM
-            
-        epsilon_1 = eps_inf + e_SM
-                     
-        epsilon_2 = 0
-        
-        n = epsilon_1**0.5
-        k = 0
+def sellmeier(lam_vac, params):
+    """
+    Sellmeier model with parameters [n_osz, eps_inf, B1, C1, B2, C2, ...].
+
+    Kept consistent with the other dielectric models: one parameter array in,
+    epsilon_1, epsilon_2, n and k out. The wavelength is expected in nm, as
+    everywhere else in this project.
+    """
+    params = np.asarray(params, dtype=float)
+
+    if np.any(params < 0):
+        return 10e10, 10e10, 10e10, 0.0
+
+    n_osz = int(params[0])
+    eps_inf = params[1]
+    e_SM = 0.0
+    for i in range(n_osz):
+        B = params[2 + 2 * i]
+        C = params[3 + 2 * i]
+        e_SM += B * lam_vac**2 / (lam_vac**2 - C**2)
+
+    epsilon_1 = eps_inf + e_SM
+    epsilon_2 = np.zeros_like(epsilon_1)
+    n = np.sqrt(epsilon_1)
+    k = np.zeros_like(n)
     return epsilon_1, epsilon_2, n, k
